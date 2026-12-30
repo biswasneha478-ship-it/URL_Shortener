@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Shortener</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 60px auto; padding: 0 16px; }
+    input { width: 75%; padding: 10px; font-size: 16px; }
+    button { padding: 10px 16px; font-size: 16px; cursor: pointer; }
+    .result { margin-top: 20px; padding: 12px; background: #f4f4f4; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h2>Simple URL Shortener</h2>
+  <form id="shorten-form">
+    <input type="url" id="url-input" placeholder="https://example.com/very-long-link" required />
+    <button type="submit">Shorten</button>
+  </form>
+  <div id="result" class="result" style="display:none;"></div>
+
+  <script>
+    const form = document.getElementById("shorten-form");
+    const resultDiv = document.getElementById("result");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = document.getElementById("url-input").value.trim();
+      const res = await fetch("/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+      const data = await res.json();
+      resultDiv.style.display = "block";
+      if (res.ok) {
+        resultDiv.innerHTML = `Short URL: <a href="${data.short_url}" target="_blank">${data.short_url}</a>`;
+      } else {
+        resultDiv.textContent = data.error || "Something went wrong";
+      }
+    });
+  </script>
+</body>
+</html>
